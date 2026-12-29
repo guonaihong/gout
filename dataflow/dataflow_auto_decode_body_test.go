@@ -90,6 +90,24 @@ func Test_AutoDecodeBody(t *testing.T) {
 	}
 }
 
+func Test_AutoDecodeBody_Gzip(t *testing.T) {
+	ts := create_AutoDecodeBody()
+	defer ts.Close()
+
+	for _, accept := range []string{"", "gzip", "gzip, deflate, br"} {
+		t.Run("Accept-Encoding="+accept, func(t *testing.T) {
+			req := New().GET(ts.URL + "/gzip")
+			if accept != "" {
+				req.SetHeader(map[string]string{"Accept-Encoding": accept})
+			}
+			var body string
+			err := req.AutoDecodeBody().BindBody(&body).Do()
+			assert.NoError(t, err)
+			assert.Equal(t, test_autoDecodeBody_data, body)
+		})
+	}
+}
+
 func Test_AutoDecodeBody_Fail(t *testing.T) {
 	ts := create_AutoDecodeBody()
 	err := New().GET(ts.URL + "/compress").AutoDecodeBody().Do()
